@@ -12,6 +12,7 @@ from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+from anyio import fail_after
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.server.fastmcp.exceptions import ToolError
@@ -161,17 +162,14 @@ async def test_real_stdio_handshake_without_credentials():
     params = StdioServerParameters(
         command=sys.executable, args=["-m", "flin_merchant_center_mcp"], env=env
     )
-    async with (
-        asyncio.timeout(20),
-        stdio_client(params) as (read, write),
-        ClientSession(read, write) as session,
-    ):
-        await session.initialize()
-        listing = await session.list_tools()
-        assert len(listing.tools) == len(DATA_TOOLS) + 5
-        status = await session.call_tool("connection_status", {})
-        assert not status.isError
-        assert "not_checked" in status.content[0].text
-        result = await session.call_tool("list_accounts", {"page_size": 1})
-        assert result.isError
-        assert "invalid_configuration" in result.content[0].text
+    with fail_after(20):
+        async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+            await session.initialize()
+            listing = await session.list_tools()
+            assert len(listing.tools) == len(DATA_TOOLS) + 5
+            status = await session.call_tool("connection_status", {})
+            assert not status.isError
+            assert "not_checked" in status.content[0].text
+            result = await session.call_tool("list_accounts", {"page_size": 1})
+            assert result.isError
+            assert "invalid_configuration" in result.content[0].text

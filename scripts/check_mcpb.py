@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from anyio import fail_after
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -37,23 +38,20 @@ async def check(bundle: Path) -> None:
             str(root / "server.py"),
         ]
         params = StdioServerParameters(command="uv", args=args, env=env)
-        async with (
-            asyncio.timeout(120),
-            stdio_client(params) as (read, write),
-            ClientSession(read, write) as session,
-        ):
-            await session.initialize()
-            tools = await session.list_tools()
-            assert {t.name for t in tools.tools} == {t["name"] for t in manifest["tools"]}
-            status = await session.call_tool("connection_status", {})
-            assert not status.isError
-            data = json.loads(status.content[0].text)
-            assert data["server_version"] == manifest["version"]
-            assert data["live_access"] == "not_checked"
-            assert data["configuration_status"] == "incomplete"
-            read_result = await session.call_tool("list_accounts", {"page_size": 1})
-            assert read_result.isError
-            assert "invalid_configuration" in read_result.content[0].text
+        with fail_after(120):
+            async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+                await session.initialize()
+                tools = await session.list_tools()
+                assert {t.name for t in tools.tools} == {t["name"] for t in manifest["tools"]}
+                status = await session.call_tool("connection_status", {})
+                assert not status.isError
+                data = json.loads(status.content[0].text)
+                assert data["server_version"] == manifest["version"]
+                assert data["live_access"] == "not_checked"
+                assert data["configuration_status"] == "incomplete"
+                read_result = await session.call_tool("list_accounts", {"page_size": 1})
+                assert read_result.isError
+                assert "invalid_configuration" in read_result.content[0].text
         print(f"Bundle {manifest['version']}: {len(tools.tools)} tools; stdio startup passed.")
 
 
