@@ -1,0 +1,211 @@
+{
+  "manifest_version": "0.4",
+  "author": {
+    "name": "flin GmbH",
+    "email": "flin@flin.agency",
+    "url": "https://flin.agency"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--locked",
+        "--no-dev",
+        "--python",
+        "3.12",
+        "${__dirname}/server.py"
+      ],
+      "env": {
+        "GOOGLE_CLIENT_ID": "${user_config.google_client_id}",
+        "GOOGLE_CLIENT_SECRET": "${user_config.google_client_secret}"
+      }
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "python": ">=3.12 <3.13"
+    }
+  },
+  "license": "MIT",
+  "name": "flin-merchant-center-mcp",
+  "display_name": "flin Merchant Center",
+  "description": "Read-only Merchant Center: Produkte, Diagnosen, Datenquellen und Performance.",
+  "long_description": "Analysiere Google Merchant Center in Claude Desktop. Konten, Produkte, Produktprobleme, Datenquellen, Versand, Retouren sowie Performance- und Preisberichte. Ausschliesslich lesender Zugriff über die Merchant API v1. Google verlangt den breiten content-Scope; der Server blockiert Schreibzugriffe. Ein eigener Google Desktop OAuth-Client, aktivierte Merchant API und bestehende Entwicklerregistrierung sind erforderlich. Die Anmeldung erfolgt explizit im Browser, Tokens bleiben lokal.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flin-agency/flin-merchant-center-mcp.git"
+  },
+  "homepage": "https://github.com/flin-agency/flin-merchant-center-mcp",
+  "documentation": "https://github.com/flin-agency/flin-merchant-center-mcp/blob/main/docs/desktop-extension.md",
+  "support": "https://github.com/flin-agency/flin-merchant-center-mcp/issues",
+  "privacy_policies": [
+    "https://github.com/flin-agency/flin-merchant-center-mcp/blob/main/PRIVACY.md",
+    "https://policies.google.com/privacy"
+  ],
+  "keywords": [
+    "google",
+    "merchant-center",
+    "shopping",
+    "read-only",
+    "reporting"
+  ],
+  "user_config": {
+    "google_client_id": {
+      "type": "string",
+      "title": "Google OAuth Client ID",
+      "description": "Client-ID eines Google OAuth-Clients vom Typ Desktop-App.",
+      "required": true
+    },
+    "google_client_secret": {
+      "type": "string",
+      "title": "Google OAuth Client Secret",
+      "description": "Client-Secret desselben Desktop-OAuth-Clients.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "tools": [
+    {
+      "name": "connection_status",
+      "description": "Check local configuration and token state without network, refresh or browser."
+    },
+    {
+      "name": "health_check",
+      "description": "Local health and version check. Does not verify live Google access or launch sign-in."
+    },
+    {
+      "name": "authenticate",
+      "description": "Explicit Google browser sign-in on this computer (180s); saves private local tokens."
+    },
+    {
+      "name": "build_product_name",
+      "description": "Construct a safe v1 product name for an SKU, including /, %, ~ and Unicode."
+    },
+    {
+      "name": "list_accounts",
+      "description": "Discover accessible Merchant accounts (one page, max 500). Optional native account filter."
+    },
+    {
+      "name": "list_account_issues",
+      "description": "Read account-level issues (max 100). For product disapprovals use get_product_issues."
+    },
+    {
+      "name": "get_product",
+      "description": "Read a processed product including attributes and productStatus/itemLevelIssues."
+    },
+    {
+      "name": "get_return_policy",
+      "description": "Read one existing online return policy. Reuse its ID from list_return_policies."
+    },
+    {
+      "name": "search_reports",
+      "description": "Run a Merchant Center Query Language SELECT (one page, local cap 1000 rows)."
+    },
+    {
+      "name": "describe_report_table",
+      "description": "List Merchant v1 report tables or read field descriptions from a bundled Google schema."
+    },
+    {
+      "name": "get_product_performance",
+      "description": "Clicks, impressions and CTR by date/marketing method, optionally product (one page)."
+    },
+    {
+      "name": "get_product_issues",
+      "description": "Report product statuses and item issues (one page). With no status, includes all products."
+    },
+    {
+      "name": "get_price_competitiveness",
+      "description": "Read prices and Google benchmark prices for an ISO country such as CH (one page)."
+    },
+    {
+      "name": "get_price_insights",
+      "description": "Read suggested prices and predicted changes. Estimates only; never changes prices."
+    },
+    {
+      "name": "get_best_sellers",
+      "description": "Read market bestsellers, not this shop's actual sales. Availability depends on eligibility."
+    },
+    {
+      "name": "get_non_product_performance",
+      "description": "Read clicks, impressions and CTR of non-product pages. Inclusive account-timezone dates."
+    },
+    {
+      "name": "get_account",
+      "description": "Read one Merchant account, including its name and timezone."
+    },
+    {
+      "name": "get_business_info",
+      "description": "Read business information and customer service details."
+    },
+    {
+      "name": "get_homepage",
+      "description": "Read the shop homepage and its claimed/verified state."
+    },
+    {
+      "name": "get_shipping_settings",
+      "description": "Read shipping services, delivery times and costs. No updates."
+    },
+    {
+      "name": "get_automatic_improvements",
+      "description": "Read automatic item improvement settings."
+    },
+    {
+      "name": "get_autofeed_settings",
+      "description": "Read automatic website feed settings."
+    },
+    {
+      "name": "get_developer_registration",
+      "description": "Read existing developer registration. Does not register or modify anything."
+    },
+    {
+      "name": "list_subaccounts",
+      "description": "List subaccounts beneath an advanced Merchant account (one page, max 500). Follow nextPageToken."
+    },
+    {
+      "name": "list_return_policies",
+      "description": "Read online return policies (one page, max 100). Follow nextPageToken."
+    },
+    {
+      "name": "list_programs",
+      "description": "Read program participation and status (one page, max 1000). Follow nextPageToken."
+    },
+    {
+      "name": "list_regions",
+      "description": "Read configured geographic regions (one page, max 1000). Follow nextPageToken."
+    },
+    {
+      "name": "list_products",
+      "description": "Read processed products including native productStatus and itemLevelIssues (one page, max 1000). Follow nextPageToken."
+    },
+    {
+      "name": "list_data_sources",
+      "description": "Read product feeds and other data sources (one page, max 1000). Follow nextPageToken."
+    },
+    {
+      "name": "get_data_source",
+      "description": "Read a single data source configuration."
+    },
+    {
+      "name": "get_latest_file_upload",
+      "description": "Read the latest existing file processing status, errors and warnings. Does not trigger a fetch."
+    },
+    {
+      "name": "list_local_inventories",
+      "description": "Read localInventories for a product resource name (one page, local cap 1000)."
+    },
+    {
+      "name": "list_regional_inventories",
+      "description": "Read regionalInventories for a product resource name (one page, local cap 1000)."
+    }
+  ],
+  "tools_generated": true
+}
